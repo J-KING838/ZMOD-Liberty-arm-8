@@ -193,8 +193,9 @@ bool ProbeSystemIdentity(std::string& identity) {
   return found;
 }
 
-// The capabilities the native renderer refuses to start without; the check
-// that enforces them is in ui/vulkan/vulkan_device.cpp (with_native_shader_support).
+// The capabilities relevant to native rendering. The hard-start checks are in
+// ui/vulkan/vulkan_device.cpp (with_native_shader_support); depth clamp and
+// descriptor indexing have renderer fallbacks and are therefore informational.
 // Reported per device so that a GPU lacking one - an unfamiliar vendor driver,
 // say - produces a readable message on the launcher instead of a renderer that
 // fails inside the game. Each value is 1 (present), 0 (absent) or -1 (could not

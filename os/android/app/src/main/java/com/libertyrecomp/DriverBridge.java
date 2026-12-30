@@ -153,11 +153,11 @@ final class DriverBridge {
      * Renderer-required Vulkan features, in the order the report names them.
      * shaderInt64 is not required: without it the renderer lowers the shaders'
      * 64-bit integers (buffer addresses) to 32-bit pairs (Mali Edition).
+     * depthClamp and descriptor indexing have renderer fallbacks.
      */
     private static final String[] REQUIRED_FEATURES = {
-            "depthClamp", "sampleRateShading",
-            "independentBlend", "runtimeDescriptorArray", "descriptorBindingPartiallyBound",
-            "bufferDeviceAddress",
+            "sampleRateShading",
+            "independentBlend", "bufferDeviceAddress",
     };
 
     /**
