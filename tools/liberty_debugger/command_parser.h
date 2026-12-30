@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iostream>
 #include <sstream>
@@ -20,16 +22,16 @@ struct CommandContext {
     void* memory;                   // Memory* from kernel - opaque to avoid dependency
     
     // Helper to get arg as uint32_t (hex or decimal)
-    bool GetArgAsU32(size_t index, uint32_t& outValue) const;
+    bool GetArgAsU32(std::size_t index, std::uint32_t& outValue) const;
     
     // Helper to get arg as string
     bool GetArgAsString(size_t index, std::string& outValue) const;
     
     // Check if we have at least N args (excluding command name)
-    bool HasArgs(size_t count) const { return args.size() > count; }
+    bool HasArgs(std::size_t count) const { return args.size() > count; }
     
     // Get number of args (excluding command name)
-    size_t ArgCount() const { return args.size() > 0 ? args.size() - 1 : 0; }
+    std::size_t ArgCount() const { return args.size() > 0 ? args.size() - 1 : 0; }
 };
 
 // Command handler function type
@@ -85,18 +87,18 @@ private:
 // =============================================================================
 
 // Parse address string (hex with optional 0x prefix, or decimal)
-bool ParseAddress(const std::string& str, uint32_t& outAddr);
+bool ParseAddress(const std::string& str, std::uint32_t& outAddr);
 
 // Format address for display
-std::string FormatAddr(uint32_t addr);
+std::string FormatAddr(std::uint32_t addr);
 
 // Format hex bytes for display
-std::string FormatHex(const uint8_t* data, size_t len, size_t bytesPerLine = 16);
+std::string FormatHex(const std::uint8_t* data, std::size_t len, std::size_t bytesPerLine = 16);
 
 // Format as ASCII (printable chars only, replace others with '.')
-std::string FormatAscii(const uint8_t* data, size_t len);
+std::string FormatAscii(const std::uint8_t* data, std::size_t len);
 
 // Get function name for address (returns "sub_XXXXXXXX" format)
-std::string GetFuncName(uint32_t addr);
+std::string GetFuncName(std::uint32_t addr);
 
 } // namespace Debugger
