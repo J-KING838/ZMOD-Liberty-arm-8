@@ -27,7 +27,7 @@ python "$APP_DIR/scripts/materialize_symlinks.py"
 #                         on phones with older cores (e.g. Cortex-A78, A77).
 case "${LIBERTY_CPU:-compatible}" in
   armv9) CPU_TARGET="-mcpu=cortex-a720" ;;
-  compatible) CPU_TARGET="-march=armv8.2-a -mtune=cortex-a720" ;;
+  compatible) CPU_TARGET="-march=armv8-a -mtune=cortex-a72" ;;
   *) echo "unknown LIBERTY_CPU '$LIBERTY_CPU' (use compatible or armv9)"; exit 1 ;;
 esac
 CPU_FLAGS="$CPU_TARGET -fno-emulated-tls"
