@@ -17,6 +17,9 @@ TEST_CASE("GTA IV native clip-disable state requests Vulkan depth clamp",
   CHECK(IsNativeDepthClampRequested(kNativeClipDisableMask));
   CHECK_FALSE(IsNativeDepthClampRequested(1u << 19));
   CHECK(IsNativeDepthClampRequested(kNativeClipDisableMask | (1u << 19) | 0x3Fu));
+  CHECK(NativeDepthClampEnabled(true, true));
+  CHECK_FALSE(NativeDepthClampEnabled(true, false));
+  CHECK_FALSE(NativeDepthClampEnabled(false, true));
 }
 
 TEST_CASE("GTA IV native clip control preserves clip-space and user-plane fields",

@@ -129,11 +129,10 @@ std::unique_ptr<VulkanDevice> VulkanDevice::CreateIfSupported(
         properties.deviceName);
   }
   if (with_native_shader_support && !supported_features.depthClamp) {
-    // Native pipelines that request depth clamping are skipped; the renderer
-    // continues with its supported pipeline and replay fallbacks.
+    // Native pipelines continue with Vulkan's default depth clipping instead.
     REXLOG_WARN(
         "Vulkan device '{}' doesn't support depthClamp; depth-clamped native pipelines "
-        "will use the renderer fallback",
+        "will use the default clip-volume fallback",
         properties.deviceName);
   }
   if (with_native_shader_support && !supported_features.sampleRateShading) {
