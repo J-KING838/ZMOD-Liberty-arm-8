@@ -60,7 +60,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 build-essential pkg-config curl zip unzip \
+          sudo apt-get install -y clang-18 lld-18 build-essential pkg-config curl zip unzip libxss-dev \
             autoconf automake libtool libgtk-3-dev libx11-dev libxrandr-dev libxcursor-dev \
             libxi-dev libxinerama-dev libxext-dev libxkbcommon-dev libwayland-dev \
             wayland-protocols libdecor-0-dev libasound2-dev libpulse-dev libdbus-1-dev \
@@ -96,7 +96,7 @@ jobs:
     steps:
       - name: Install Arch prerequisites
         run: |
-          pacman -Syu --noconfirm --needed git python cmake ninja clang lld pkgconf curl zip unzip \
+          pacman -Syu --noconfirm --needed git python cmake ninja clang lld pkgconf curl zip unzip libxss \
             autoconf automake libtool gtk3 libx11 libxrandr libxcursor libxi libxinerama libxext \
             libxkbcommon wayland wayland-protocols libdecor alsa-lib libpulse dbus libusb \
             openssl vulkan-icd-loader vulkan-headers nasm
