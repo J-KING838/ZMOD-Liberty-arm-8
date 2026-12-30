@@ -1,11 +1,13 @@
 #include "rpf_extractor.h"
 #include "thread_pool.h"
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <zlib.h>
 
@@ -18,8 +20,10 @@
 #elif defined(__ANDROID__)
 // Android: RPF decryption not needed — game data is pre-extracted.
 // Provide a stub that always fails so the code compiles.
+#elif defined(__linux__)
+#include <openssl/evp.h>
 #else
-#include <CommonCrypto/CommonCrypto.h>
+#error "RPF decryption is not implemented for this platform"
 #endif
 
 namespace RpfExtractor
@@ -126,8 +130,35 @@ namespace RpfExtractor
         // Android: RPF decryption not supported — game data is pre-extracted.
         (void)data; (void)key; (void)dataLen;
         return false;
+#elif defined(__linux__)
+        EVP_CIPHER_CTX* context = EVP_CIPHER_CTX_new();
+        if (!context)
+        {
+            return false;
+        }
+
+        bool success = EVP_DecryptInit_ex(context, EVP_aes_256_ecb(), nullptr,
+                                           key.data(), nullptr) == 1 &&
+                       EVP_CIPHER_CTX_set_padding(context, 0) == 1;
+        const size_t maxChunk = static_cast<size_t>(std::numeric_limits<int>::max()) & ~size_t{0x0F};
+        for (int round = 0; success && round < 16; ++round)
+        {
+            size_t offset = 0;
+            while (success && offset < dataLen)
+            {
+                const int chunkLength = static_cast<int>(
+                    std::min(dataLen - offset, maxChunk));
+                int outputLength = 0;
+                success = EVP_DecryptUpdate(context, data.data() + offset, &outputLength,
+                                            data.data() + offset, chunkLength) == 1 &&
+                          outputLength == chunkLength;
+                offset += static_cast<size_t>(chunkLength);
+            }
+        }
+        EVP_CIPHER_CTX_free(context);
+        return success;
 #else
-        // macOS/iOS CommonCrypto - decrypt 16 times like SparkIV
+        // Apple CommonCrypto - decrypt 16 times like SparkIV
         for (int round = 0; round < 16; round++)
         {
             size_t outLength = 0;

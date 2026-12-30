@@ -160,6 +160,27 @@ TEST_CASE("native descriptor cached policy is the capability-independent fallbac
   CHECK(decision.backend == NativeDescriptorBackend::kCached);
 }
 
+TEST_CASE("Raspberry Pi Vulkan features select cached descriptors without indexing",
+          "[gta4-native][descriptor]") {
+  NativeDescriptorPolicyInputs inputs{};
+  inputs.required_sampled_images = 1;
+  inputs.required_samplers = 1;
+  inputs.required_per_stage_resources = 2;
+  inputs.required_pool_descriptors = 2;
+  inputs.indexing_features.runtime_descriptor_array = false;
+  inputs.indexing_features.descriptor_binding_partially_bound = false;
+
+  const NativeDescriptorPolicyDecision automatic = ChooseNativeDescriptorBackend(inputs);
+  REQUIRE(automatic);
+  CHECK(automatic.backend == NativeDescriptorBackend::kCached);
+  CHECK(automatic.indexed_rejection == NativeDescriptorStatus::kMissingIndexingFeatures);
+
+  inputs.request = NativeDescriptorBackendRequest::kIndexed;
+  const NativeDescriptorPolicyDecision forced = ChooseNativeDescriptorBackend(inputs);
+  CHECK_FALSE(forced);
+  CHECK(forced.status == NativeDescriptorStatus::kMissingIndexingFeatures);
+}
+
 TEST_CASE("native descriptor policy requires update-after-bind layout features when selected",
           "[gta4-native][descriptor]") {
   NativeDescriptorPolicyInputs inputs = FullySupportedPolicy();

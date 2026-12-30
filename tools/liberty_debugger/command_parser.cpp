@@ -12,16 +12,16 @@ namespace Debugger {
 // CommandContext helpers
 // =============================================================================
 
-bool CommandContext::GetArgAsU32(size_t index, uint32_t& outValue) const {
-    size_t actualIndex = index + 1;  // Skip command name
+bool CommandContext::GetArgAsU32(std::size_t index, std::uint32_t& outValue) const {
+    std::size_t actualIndex = index + 1;  // Skip command name
     if (actualIndex >= args.size()) {
         return false;
     }
     return ParseAddress(args[actualIndex], outValue);
 }
 
-bool CommandContext::GetArgAsString(size_t index, std::string& outValue) const {
-    size_t actualIndex = index + 1;  // Skip command name
+bool CommandContext::GetArgAsString(std::size_t index, std::string& outValue) const {
+    std::size_t actualIndex = index + 1;  // Skip command name
     if (actualIndex >= args.size()) {
         return false;
     }
@@ -239,20 +239,20 @@ CommandEntry* CommandParser::FindCommand(const std::string& name) {
 // Utility Functions
 // =============================================================================
 
-bool ParseAddress(const std::string& str, uint32_t& outAddr) {
+bool ParseAddress(const std::string& str, std::uint32_t& outAddr) {
     if (str.empty()) return false;
     
     try {
-        size_t pos = 0;
+        std::size_t pos = 0;
         // Check for 0x prefix
         if (str.size() > 2 && str[0] == '0' && (str[1] == 'x' || str[1] == 'X')) {
-            outAddr = static_cast<uint32_t>(std::stoul(str, &pos, 16));
+            outAddr = static_cast<std::uint32_t>(std::stoul(str, &pos, 16));
         } else if (std::isxdigit(str[0]) && str.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos) {
             // All hex digits, treat as hex
-            outAddr = static_cast<uint32_t>(std::stoul(str, &pos, 16));
+            outAddr = static_cast<std::uint32_t>(std::stoul(str, &pos, 16));
         } else {
             // Try decimal
-            outAddr = static_cast<uint32_t>(std::stoul(str, &pos, 10));
+            outAddr = static_cast<std::uint32_t>(std::stoul(str, &pos, 10));
         }
         return pos > 0;
     } catch (...) {
@@ -260,28 +260,28 @@ bool ParseAddress(const std::string& str, uint32_t& outAddr) {
     }
 }
 
-std::string FormatAddr(uint32_t addr) {
+std::string FormatAddr(std::uint32_t addr) {
     char buf[16];
     snprintf(buf, sizeof(buf), "0x%08X", addr);
     return buf;
 }
 
-std::string FormatHex(const uint8_t* data, size_t len, size_t bytesPerLine) {
+std::string FormatHex(const std::uint8_t* data, std::size_t len, std::size_t bytesPerLine) {
     std::ostringstream oss;
-    for (size_t i = 0; i < len; i += bytesPerLine) {
+    for (std::size_t i = 0; i < len; i += bytesPerLine) {
         // Hex bytes
-        for (size_t j = 0; j < bytesPerLine && i + j < len; ++j) {
+        for (std::size_t j = 0; j < bytesPerLine && i + j < len; ++j) {
             char buf[4];
             snprintf(buf, sizeof(buf), "%02X ", data[i + j]);
             oss << buf;
         }
         // Padding if needed
-        for (size_t j = len - i; j < bytesPerLine; ++j) {
+        for (std::size_t j = len - i; j < bytesPerLine; ++j) {
             oss << "   ";
         }
         // ASCII
         oss << " ";
-        for (size_t j = 0; j < bytesPerLine && i + j < len; ++j) {
+        for (std::size_t j = 0; j < bytesPerLine && i + j < len; ++j) {
             char c = static_cast<char>(data[i + j]);
             oss << (std::isprint(static_cast<unsigned char>(c)) ? c : '.');
         }
@@ -290,17 +290,17 @@ std::string FormatHex(const uint8_t* data, size_t len, size_t bytesPerLine) {
     return oss.str();
 }
 
-std::string FormatAscii(const uint8_t* data, size_t len) {
+std::string FormatAscii(const std::uint8_t* data, std::size_t len) {
     std::string result;
     result.reserve(len);
-    for (size_t i = 0; i < len; ++i) {
+    for (std::size_t i = 0; i < len; ++i) {
         char c = static_cast<char>(data[i]);
         result += std::isprint(static_cast<unsigned char>(c)) ? c : '.';
     }
     return result;
 }
 
-std::string GetFuncName(uint32_t addr) {
+std::string GetFuncName(std::uint32_t addr) {
     char buf[32];
     snprintf(buf, sizeof(buf), "sub_%08X", addr);
     return buf;

@@ -129,10 +129,11 @@ std::unique_ptr<VulkanDevice> VulkanDevice::CreateIfSupported(
         properties.deviceName);
   }
   if (with_native_shader_support && !supported_features.depthClamp) {
+    // Native pipelines continue with Vulkan's default depth clipping instead.
     REXLOG_WARN(
-        "Vulkan device '{}' doesn't support depthClamp required by Liberty native rendering",
+        "Vulkan device '{}' doesn't support depthClamp; depth-clamped native pipelines "
+        "will use the default clip-volume fallback",
         properties.deviceName);
-    return nullptr;
   }
   if (with_native_shader_support && !supported_features.sampleRateShading) {
     // Declared statically by the per-sample fullscreen conversion shaders. A
@@ -608,15 +609,10 @@ std::unique_ptr<VulkanDevice> VulkanDevice::CreateIfSupported(
   }
 
   if (with_native_shader_support &&
-      (!features_1_2.supported.runtimeDescriptorArray ||
-       !features_1_2.supported.descriptorBindingPartiallyBound ||
-       !features_1_2.supported.bufferDeviceAddress)) {
+      (!features_1_2.supported.bufferDeviceAddress)) {
     REXLOG_WARN(
-        "Vulkan device '{}' lacks native shader features: runtimeDescriptorArray={}, "
-        "descriptorBindingPartiallyBound={}, bufferDeviceAddress={}",
-        properties.deviceName, features_1_2.supported.runtimeDescriptorArray != VK_FALSE,
-        features_1_2.supported.descriptorBindingPartiallyBound != VK_FALSE,
-        features_1_2.supported.bufferDeviceAddress != VK_FALSE);
+        "Vulkan device '{}' lacks required native shader feature bufferDeviceAddress",
+        properties.deviceName);
     return nullptr;
   }
   if (with_dynamic_rendering) {

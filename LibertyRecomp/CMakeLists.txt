@@ -1539,6 +1539,11 @@ target_link_libraries(LibertyRecomp PRIVATE
     liberty_debugger
 )
 
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+    target_link_libraries(LibertyRecomp PRIVATE OpenSSL::Crypto)
+endif()
+
 # SDL3 — desktop only (consoles use native HID/audio drivers)
 if (NOT (LIBERTY_RECOMP_PS4 OR LIBERTY_RECOMP_NX))
     target_link_libraries(LibertyRecomp PRIVATE SDL3::SDL3-static)

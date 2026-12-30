@@ -39,7 +39,7 @@ def manifest(root, base, after, *, legacy=False):
         [], ['managed addition\n'], fromfile='/dev/null', tofile='b/added.txt'))
     (directory / 'sample.patch').write_bytes(text.encode())
     entry = {'name': 'sample', 'path': 'dep', 'base_revision': base, 'patch': 'sample.patch',
-             'sha256': setup_repo.hashlib.sha256(text.encode()).hexdigest(), 'files': [
+             'sha256': setup_repo.digest(text.encode()), 'files': [
                  {'path': 'source.txt', 'before_sha256': setup_repo.digest(before.encode()),
                   'after_sha256': setup_repo.digest(after.encode())},
                  {'path': 'added.txt', 'before_sha256': 'absent',
@@ -57,8 +57,9 @@ class SetupTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
         self.environment = patch.dict(os.environ, {
-            'GIT_CONFIG_COUNT': '1', 'GIT_CONFIG_KEY_0': 'protocol.file.allow',
-            'GIT_CONFIG_VALUE_0': 'always'})
+            'GIT_CONFIG_COUNT': '2', 'GIT_CONFIG_KEY_0': 'protocol.file.allow',
+            'GIT_CONFIG_VALUE_0': 'always', 'GIT_CONFIG_KEY_1': 'core.autocrlf',
+            'GIT_CONFIG_VALUE_1': 'true'})
         self.environment.start()
         self.addCleanup(self.environment.stop)
         remote = self.base / 'public dependency'
@@ -203,6 +204,11 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(setup_repo.main(['--root', str(self.root), '--check']), 0)
         self.assertFalse(lock.exists())
         self.assertFalse(receipt.exists())
+
+    def test_patch_checksum_accepts_crlf_checkout(self):
+        patch = self.root / 'cmake/dependency-patches/sample.patch'
+        patch.write_bytes(patch.read_bytes().replace(b'\n', b'\r\n'))
+        setup_repo.Patches(self.root).validate()
 
     def test_windows_invalid_tracked_path_is_rejected(self):
         result = subprocess.CompletedProcess([], 0, stdout=b':-\0', stderr=b'')

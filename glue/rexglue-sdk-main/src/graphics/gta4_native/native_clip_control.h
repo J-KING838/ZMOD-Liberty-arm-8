@@ -21,6 +21,10 @@ constexpr bool IsNativeDepthClampRequested(uint32_t clip_control) {
   return (clip_control & kNativeClipDisableMask) != 0;
 }
 
+constexpr bool NativeDepthClampEnabled(bool requested, bool supported) {
+  return requested && supported;
+}
+
 // Vulkan's default clip interval is DirectX-style 0..W. The extension state is
 // only needed when Xenos requests the negative-one-to-one interval.
 constexpr bool IsNativeNegativeOneToOneClipSpace(uint32_t clip_control) {

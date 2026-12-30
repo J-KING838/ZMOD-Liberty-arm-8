@@ -17470,15 +17470,22 @@ void Gta4NativeGraphicsSystem::ReplayNativePipelineRecipes() {
       ++it;
       continue;
     }
-    if (native_pipelines_.contains(it->key) || state.compiler->Contains(it->key)) {
+    const auto& limits = device->properties();
+    auto key = it->key;
+    key.depth_clamp_enable =
+        NativeDepthClampEnabled(key.depth_clamp_enable != 0, limits.depthClamp) ? 1u : 0u;
+    if (native_pipelines_.contains(key) || state.compiler->Contains(key)) {
       it = state.replay.erase(it);
       continue;
     }
     NativePipelineRecipe recipe;
     recipe.data = it->recipe;
-    const auto& limits = device->properties();
+    recipe.data.rasterization.depthClampEnable =
+        NativeDepthClampEnabled(recipe.data.rasterization.depthClampEnable != VK_FALSE,
+                                limits.depthClamp)
+            ? VK_TRUE
+            : VK_FALSE;
     const bool supported =
-        (!recipe.data.rasterization.depthClampEnable || limits.depthClamp) &&
         (!recipe.data.negative_one_to_one || limits.depthClipControl) &&
         (recipe.data.rasterization.polygonMode == VK_POLYGON_MODE_FILL || limits.fillModeNonSolid) &&
         recipe.data.binding_count <= limits.maxVertexInputBindings &&
@@ -17542,7 +17549,6 @@ void Gta4NativeGraphicsSystem::ReplayNativePipelineRecipes() {
       ++it;
       continue;
     }
-    const auto key = it->key;
     if (!state.compiler->Enqueue(key, [this, recipe, device] {
           NativePipelineCompilerState::Result result;
           const uint64_t begin = rex::chrono::Clock::QueryHostTickCount();
@@ -22049,9 +22055,6 @@ VkPipeline Gta4NativeGraphicsSystem::GetOrCreatePipeline(
   }
   // Without shaderClipDistance the clip outputs are rewritten into unused
   // varyings at shader load, so such draws proceed unclipped.
-  if (fixed_function_state.depth_clamp_enable && !vulkan_device->properties().depthClamp) {
-    return reject("depth-clamp-unsupported");
-  }
   if (fixed_function_state.negative_one_to_one_clip_space &&
       !vulkan_device->properties().depthClipControl) {
     return reject("negative-one-to-one-depth-clip-unsupported");
@@ -22162,7 +22165,11 @@ VkPipeline Gta4NativeGraphicsSystem::GetOrCreatePipeline(
   key.depth_enable = fixed_function_state.depth_enable;
   key.depth_function = fixed_function_state.depth_function;
   key.depth_write_enable = fixed_function_state.depth_write_enable;
-  key.depth_clamp_enable = fixed_function_state.depth_clamp_enable;
+  key.depth_clamp_enable =
+      NativeDepthClampEnabled(fixed_function_state.depth_clamp_enable != 0,
+                              vulkan_device->properties().depthClamp)
+          ? 1u
+          : 0u;
   key.negative_one_to_one_clip_space = fixed_function_state.negative_one_to_one_clip_space;
   key.cull_mode = fixed_function_state.cull_mode;
   key.polygon_mode = uint32_t(effective_polygon_mode);
